@@ -28,3 +28,12 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# IntelliJ IDEA & Tomcat generated folders
+.idea/
+.smarttomcat/
+conf/
+logs/
+out/
+target/
+*.iml
