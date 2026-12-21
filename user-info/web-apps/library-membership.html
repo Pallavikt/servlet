@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Membership</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5f5f5; }
+        .form-box { width: 70%; margin: 30px auto; padding: 25px; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<h3 class="bg-primary text-white p-3 text-center">Library Membership</h3>
+
+<div class="form-box shadow-sm">
+    <form action="library">
+        <div class="mb-3">
+            <label for="name" class="form-label">Full Name:</label>
+            <input id="name" type="text" name="name" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email:</label>
+            <input id="email" type="email" name="email" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="mobile" class="form-label">Mobile No:</label>
+            <input id="mobile" type="tel" name="mobile" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="dob" class="form-label">Date of Birth:</label>
+            <input id="dob" type="date" name="dob" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="address" class="form-label">Address:</label>
+            <textarea id="address" name="address" rows="5" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="city" class="form-label">City:</label>
+            <input id="city" type="text" name="city" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="pincode" class="form-label">PIN Code:</label>
+            <input id="pincode" type="text" name="pincode" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Membership Type:</label>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="membership0" name="membership" value="Monthly" class="form-check-input">
+                <label for="membership0" class="form-check-label">Monthly</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="membership1" name="membership" value="Quarterly" class="form-check-input">
+                <label for="membership1" class="form-check-label">Quarterly</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="membership2" name="membership" value="Annual" class="form-check-input">
+                <label for="membership2" class="form-check-label">Annual</label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="occupation" class="form-label">Occupation:</label>
+            <input id="occupation" type="text" name="occupation" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="institution" class="form-label">Institution:</label>
+            <input id="institution" type="text" name="institution" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="joinDate" class="form-label">Joining Date:</label>
+            <input id="joinDate" type="date" name="joinDate" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="books" class="form-label">Books Per Month:</label>
+            <input id="books" type="number" name="books" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="genre" class="form-label">Favourite Genre:</label>
+            <select id="genre" name="genre" class="form-select">
+                <option value="">Select</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+                <option value="Technology">Technology</option>
+                <option value="Biography">Biography</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="website" class="form-label">Website:</label>
+            <input id="website" type="url" name="website" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Receive Updates:</label>
+            <div class="form-check">
+                <input type="checkbox" id="updates0" name="updates" value="Yes" class="form-check-input">
+                <label for="updates0" class="form-check-label">Yes</label>
+            </div>
+        </div>
+
+        <div>
+            <input type="submit" value="Send" class="btn btn-primary">
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Job Application</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5f5f5; }
+        .form-box { width: 70%; margin: 30px auto; padding: 25px; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<h3 class="bg-primary text-white p-3 text-center">Job Application</h3>
+
+<div class="form-box shadow-sm">
+    <form action="job">
+        <div class="mb-3">
+            <label for="firstName" class="form-label">First Name:</label>
+            <input id="firstName" type="text" name="firstName" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="lastName" class="form-label">Last Name:</label>
+            <input id="lastName" type="text" name="lastName" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email:</label>
+            <input id="email" type="email" name="email" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="mobile" class="form-label">Mobile No:</label>
+            <input id="mobile" type="tel" name="mobile" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="dob" class="form-label">Date of Birth:</label>
+            <input id="dob" type="date" name="dob" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Gender:</label>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="gender0" name="gender" value="Male" class="form-check-input">
+                <label for="gender0" class="form-check-label">Male</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="gender1" name="gender" value="Female" class="form-check-input">
+                <label for="gender1" class="form-check-label">Female</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input type="radio" id="gender2" name="gender" value="Other" class="form-check-input">
+                <label for="gender2" class="form-check-label">Other</label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="qualification" class="form-label">Qualification:</label>
+            <input id="qualification" type="text" name="qualification" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="graduationYear" class="form-label">Graduation Year:</label>
+            <input id="graduationYear" type="number" name="graduationYear" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="position" class="form-label">Applying For:</label>
+            <select id="position" name="position" class="form-select">
+                <option value="">Select</option>
+                <option value="Java Developer">Java Developer</option>
+                <option value="Web Developer">Web Developer</option>
+                <option value="Tester">Tester</option>
+                <option value="Support Engineer">Support Engineer</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="experience" class="form-label">Experience:</label>
+            <input id="experience" type="number" name="experience" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="expectedSalary" class="form-label">Expected Salary:</label>
+            <input id="expectedSalary" type="number" name="expectedSalary" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="availableDate" class="form-label">Available From:</label>
+            <input id="availableDate" type="date" name="availableDate" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="portfolio" class="form-label">Portfolio URL:</label>
+            <input id="portfolio" type="url" name="portfolio" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="resume" class="form-label">Upload Resume:</label>
+            <input id="resume" type="file" name="resume" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="coverLetter" class="form-label">Cover Letter:</label>
+            <textarea id="coverLetter" name="coverLetter" rows="5" class="form-control"></textarea>
+        </div>
+
+        <div>
+            <input type="submit" value="Send" class="btn btn-primary">
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
