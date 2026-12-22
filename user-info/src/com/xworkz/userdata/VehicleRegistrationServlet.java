@@ -5,7 +5,11 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 @WebServlet(urlPatterns = "/vehicle", loadOnStartup = 1)
 public class VehicleRegistrationServlet extends GenericServlet {
@@ -33,6 +37,26 @@ public class VehicleRegistrationServlet extends GenericServlet {
         System.out.println("Vehicle Photo: " + servletRequest.getParameter("photo"));
         System.out.println("Additional Notes: " + servletRequest.getParameter("notes"));
 
-        servletResponse.getWriter().println("Vehicle Registration Data Submitted Successfully..!");
+        HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
+        Part filePart = httpServletRequest.getPart("file");
+
+        if (filePart != null || filePart.getSize() > 0) {
+            String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+            String lower = fileName.toLowerCase();
+
+            if (!(lower.endsWith(".jpeg")) || lower.endsWith(".txt") || lower.endsWith(".pdf") || lower.endsWith(".docx")) {
+                servletResponse.getWriter().println("Invalid File! Only JPEG, TXT, PDF, and DOCX allowed.");
+                return;
+            }
+
+            File upldir = new File("C:/uploads");
+            if (!upldir.exists()) {
+                upldir.mkdir();
+            }
+            filePart.write(upldir.getAbsolutePath() + File.separator + fileName);
+            System.out.println("Uploaded File: " + fileName);
+
+            servletResponse.getWriter().println("Vehicle Registration Data Submitted Successfully..!");
+        }
     }
 }

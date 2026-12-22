@@ -5,10 +5,16 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 @WebServlet(urlPatterns = "/hotel", loadOnStartup = 1)
-public class HotelBookingServlet extends GenericServlet {
+public class
+
+HotelBookingServlet extends GenericServlet {
 
     public HotelBookingServlet() {
         System.out.println("HotelBooking servlet created");
@@ -32,6 +38,28 @@ public class HotelBookingServlet extends GenericServlet {
         System.out.println("ID Proof: " + servletRequest.getParameter("idProof"));
         System.out.println("Room Color Preference: " + servletRequest.getParameter("roomColor"));
         System.out.println("Special Requests: " + servletRequest.getParameter("requests"));
+
+        HttpServletRequest req = (HttpServletRequest) servletRequest;
+        Part filePart = req.getPart("file");
+
+        if (filePart != null && filePart.getSize() > 0) {
+            String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+            String lower = fileName.toLowerCase();
+
+            if (!(lower.endsWith(".jpeg") || lower.endsWith(".txt")
+                    || lower.endsWith(".pdf") || lower.endsWith(".docx"))) {
+                servletResponse.getWriter().println("Invalid file! Only JPEG, TXT, PDF, and DOCX allowed.");
+                return;
+            }
+
+            File uploadDir = new File("C:/uploads");
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs();
+            }
+            filePart.write(uploadDir.getAbsolutePath() + File.separator + fileName);
+            System.out.println("Uploaded File: " + fileName);
+        }
+
 
         servletResponse.getWriter().println("Hotel Booking Data Submitted Successfully..!");
     }

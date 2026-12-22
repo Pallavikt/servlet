@@ -5,7 +5,11 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 
 @WebServlet(urlPatterns = "/job", loadOnStartup = 1)
 public class JobApplicationServlet extends GenericServlet {
@@ -32,6 +36,28 @@ public class JobApplicationServlet extends GenericServlet {
         System.out.println("Portfolio URL: " + servletRequest.getParameter("portfolio"));
         System.out.println("Upload Resume: " + servletRequest.getParameter("resume"));
         System.out.println("Cover Letter: " + servletRequest.getParameter("coverLetter"));
+
+        HttpServletRequest req = (HttpServletRequest) servletRequest;
+        Part filePart = req.getPart("file");
+
+        if (filePart != null && filePart.getSize() > 0) {
+            String fileName = Paths.get(filePart.getSubmittedFileName()).getFileName().toString();
+            String lower = fileName.toLowerCase();
+
+            if (!(lower.endsWith(".jpeg") || lower.endsWith(".txt")
+                    || lower.endsWith(".pdf") || lower.endsWith(".docx"))) {
+                servletResponse.getWriter().println("Invalid file! Only JPEG, TXT, PDF, and DOCX allowed.");
+                return;
+            }
+
+            File uploadDir = new File("C:/uploads");
+            if (!uploadDir.exists()) {
+                uploadDir.mkdirs();
+            }
+            filePart.write(uploadDir.getAbsolutePath() + File.separator + fileName);
+            System.out.println("Uploaded File: " + fileName);
+        }
+
 
         servletResponse.getWriter().println("Job Application Data Submitted Successfully..!");
     }
