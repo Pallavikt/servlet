@@ -1,10 +1,11 @@
 package com.xworkz.servlet.plumber;
 
 import javax.servlet.*;
+import javax.servlet.annotation.WebInitParam;
 import javax.servlet.annotation.WebServlet;
 import java.io.IOException;
 
-@WebServlet(urlPatterns = "/lifeCycle",loadOnStartup = 1)
+@WebServlet(urlPatterns = "/lifeCycle",loadOnStartup = 1,initParams = @WebInitParam(name = "user", value = "root"))
 public class LifeCycleServlet implements Servlet {
     String user;
 
@@ -15,8 +16,8 @@ public class LifeCycleServlet implements Servlet {
 
     @Override
     public void init(ServletConfig servletConfig) throws ServletException {
-        servletConfig.getInitParameter(user ="root");
-        System.out.println("initializing a variable in init "+user);
+        this.user = servletConfig.getInitParameter("user");
+        System.out.println("initializing a variable in init method --> "+user);
     }
 
     @Override
