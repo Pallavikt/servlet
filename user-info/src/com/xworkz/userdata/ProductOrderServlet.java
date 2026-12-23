@@ -7,16 +7,18 @@ import javax.servlet.ServletResponse;
 import javax.servlet.annotation.WebServlet;
 import java.io.IOException;
 
-@WebServlet(urlPatterns = "/product", loadOnStartup = 7)
+@WebServlet(urlPatterns = "/product", loadOnStartup = 1)
 public class ProductOrderServlet extends GenericServlet {
 
     public ProductOrderServlet() {
-        System.out.println("ProductOrder servlet created");
+        System.out.println("ProductOrderServlet servlet created");
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
-        System.out.println("Service inside ProductOrder servlet");
+    public void service(ServletRequest servletRequest, ServletResponse servletResponse)
+            throws ServletException, IOException {
+
+        System.out.println("Service inside ProductOrderServlet");
         System.out.println("Customer Name: " + servletRequest.getParameter("customerName"));
         System.out.println("Email: " + servletRequest.getParameter("email"));
         System.out.println("Mobile No: " + servletRequest.getParameter("mobile"));
@@ -33,6 +35,23 @@ public class ProductOrderServlet extends GenericServlet {
         System.out.println("Gift Wrap: " + servletRequest.getParameter("giftWrap"));
         System.out.println("Rating: " + servletRequest.getParameter("rating"));
 
-        servletResponse.getWriter().println("Product Order Data Submitted Successfully..!");
+        servletResponse.getWriter().println(
+                "<!DOCTYPE html>" +
+                        "<html>" +
+                        "<head>" +
+                        "<meta charset='UTF-8'>" +
+                        "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
+                        "<title>ProductOrder</title>" +
+                        "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
+                        "</head>" +
+                        "<body class='bg-light'>" +
+                        "<div class='container mt-5'>" +
+                        "<div class='card shadow mx-auto' style='max-width:600px;'>" +
+                        "<div class='card-body text-center p-5'>" +
+                        "<h2 class='text-success'>Success!</h2>" +
+                        "<p class='mt-3'>Product Order Data Submitted Successfully..!</p>" +
+                        "<a href='index.html' class='btn btn-primary mt-3'>Back to Home</a>" +
+                        "</div></div></div></body></html>"
+        );
     }
 }

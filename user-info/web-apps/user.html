@@ -2,48 +2,53 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Info</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <style>
+        body { background-color: #f5f5f5; }
+        .form-box { width: 70%; margin: 30px auto; padding: 25px; background: white; border-radius: 8px; }
+    </style>
 </head>
-
 <body>
-<h3>Please Fill the Below Details</h3>
-<div>
-    <form action="user">
 
-        <div>
+<h3 class="bg-primary text-white p-3 text-center">User Info</h3>
+
+<div class="form-box shadow-sm">
+    <form action="user" method="post">
+
+        <div class="mb-3">
             <a href="index.html">Back To Index</a>
         </div>
 
-        <div>
-            <label for="firstName">First Name: </label>
-            <input id="firstName" type="text" name="firstName" required/>
-        </div>
-        <br>
-        <div>
-            <label for="lastName" >Last Name: </label>
-            <input type="text" id="lastName" name="lastName">
-        </div>
-        <br>
-        <div>
-            <label for="email">Email: </label>
-            <input id="email" type="email" name="email" required/>
-        </div>
-        <br>
-        <div>
-            <label for="mobile" >Phone No: </label>
-            <input type="tel" id="mobile" name="mobile" required>
-        </div>
-        <br>
-        <div>
-            <label for="comment">Comment: </label>
-           <textarea id="comment" name="comment" rows="5" cols="50"></textarea>
-
-        </div>
-        <br>
-        <div>
-            <input type="submit" value="Send">
+        <div class="mb-3">
+            <label for="firstName" class="form-label">First Name:</label>
+            <input id="firstName" type="text" name="firstName" class="form-control" required>
         </div>
 
+        <div class="mb-3">
+            <label for="lastName" class="form-label">Last Name:</label>
+            <input id="lastName" type="text" name="lastName" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email:</label>
+            <input id="email" type="email" name="email" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="mobile" class="form-label">Phone No:</label>
+            <input id="mobile" type="tel" name="mobile" class="form-control" pattern="[0-9]{10}" maxlength="10" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="comment" class="form-label">Comment:</label>
+            <textarea id="comment" name="comment" rows="5" class="form-control"></textarea>
+        </div>
+
+        <div>
+            <input type="submit" value="Send" class="btn btn-primary">
+        </div>
     </form>
 </div>
 

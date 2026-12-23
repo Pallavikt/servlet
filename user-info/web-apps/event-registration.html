@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Registration</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -14,35 +15,47 @@
 <h3 class="bg-primary text-white p-3 text-center">Event Registration</h3>
 
 <div class="form-box shadow-sm">
-    <form action="event">
+    <form action="event" method="post" enctype="multipart/form-data">
 
-        <div>
+        <div class="mb-3">
             <a href="index.html">Back To Index</a>
         </div>
 
         <div class="mb-3">
             <label for="name" class="form-label">Full Name:</label>
-            <input id="name" type="text" name="name" class="form-control">
+            <input id="name" type="text" name="name" class="form-control" required>
         </div>
 
         <div class="mb-3">
             <label for="email" class="form-label">Email:</label>
-            <input id="email" type="email" name="email" class="form-control">
+            <input id="email" type="email" name="email" class="form-control" required>
         </div>
 
         <div class="mb-3">
             <label for="mobile" class="form-label">Mobile No:</label>
-            <input id="mobile" type="tel" name="mobile" class="form-control">
+            <input id="mobile" type="tel" name="mobile" class="form-control" pattern="[0-9]{10}" maxlength="10" required>
         </div>
 
         <div class="mb-3">
             <label for="eventDate" class="form-label">Event Date:</label>
-            <input id="eventDate" type="date" name="eventDate" class="form-control">
+            <input id="eventDate" type="date" name="eventDate" class="form-control" required>
         </div>
 
         <div class="mb-3">
             <label for="tickets" class="form-label">Number of Tickets:</label>
-            <input id="tickets" type="number" name="tickets" class="form-control">
+            <select id="tickets" name="tickets" class="form-select" required>
+                <option value="">Select Tickets</option>
+                <option value="1">1 Ticket</option>
+                <option value="2">2 Tickets</option>
+                <option value="3">3 Tickets</option>
+                <option value="4">4 Tickets</option>
+                <option value="5">5 Tickets</option>
+                <option value="6">6 Tickets</option>
+                <option value="7">7 Tickets</option>
+                <option value="8">8 Tickets</option>
+                <option value="9">9 Tickets</option>
+                <option value="10">10 Tickets</option>
+            </select>
         </div>
 
         <div class="mb-3">
@@ -68,12 +81,29 @@
 
         <div class="mb-3">
             <label for="designation" class="form-label">Designation:</label>
-            <input id="designation" type="text" name="designation" class="form-control">
+            <select id="designation" name="designation" class="form-select">
+                <option value="">Select Designation</option>
+                <option value="Student">Student</option>
+                <option value="Software Engineer">Software Engineer</option>
+                <option value="Team Lead">Team Lead</option>
+                <option value="Manager">Manager</option>
+                <option value="Founder / Director">Founder / Director</option>
+                <option value="Other">Other</option>
+            </select>
         </div>
 
         <div class="mb-3">
             <label for="city" class="form-label">City:</label>
-            <input id="city" type="text" name="city" class="form-control">
+            <select id="city" name="city" class="form-select">
+                <option value="">Select City</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Mysuru">Mysuru</option>
+                <option value="Hubballi">Hubballi</option>
+                <option value="Mangaluru">Mangaluru</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Mumbai">Mumbai</option>
+            </select>
         </div>
 
         <div class="mb-3">
@@ -105,8 +135,9 @@
 
         <div class="mb-3">
             <label for="website" class="form-label">Website:</label>
-            <input id="website" type="url" name="website" class="form-control">
+            <input id="website" type="url" name="website" class="form-control" placeholder="https://example.com">
         </div>
+        
 
         <div class="mb-3">
             <label class="form-label d-block">Subscribe:</label>
@@ -118,7 +149,7 @@
 
         <div class="mb-3">
             <label for="comments" class="form-label">Comments:</label>
-            <textarea id="comments" name="comments" rows="5" class="form-control"></textarea>
+            <textarea id="comments" name="comments" rows="4" class="form-control"></textarea>
         </div>
 
         <div>
