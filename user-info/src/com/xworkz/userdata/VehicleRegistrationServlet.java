@@ -1,6 +1,10 @@
 
 package com.xworkz.userdata;
 
+import com.xworkz.userdata.dto.VehicleRegistrationDto;
+import com.xworkz.userdata.service.UserService;
+import com.xworkz.userdata.service.impl.UserServiceImpl;
+
 import javax.servlet.GenericServlet;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -12,10 +16,12 @@ import javax.servlet.http.Part;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Paths;
+import java.sql.Date;
 
 @MultipartConfig
 @WebServlet(urlPatterns = "/vehicle", loadOnStartup = 1)
 public class VehicleRegistrationServlet extends GenericServlet {
+    VehicleRegistrationDto vehicleDto = new VehicleRegistrationDto();
 
     public VehicleRegistrationServlet() {
         System.out.println("VehicleRegistration servlet created");
@@ -30,19 +36,41 @@ public class VehicleRegistrationServlet extends GenericServlet {
 
         System.out.println("Service inside VehicleRegistration servlet");
 
-        System.out.println("Owner Name: " + servletRequest.getParameter("ownerName"));
-        System.out.println("Email: " + servletRequest.getParameter("email"));
-        System.out.println("Mobile No: " + servletRequest.getParameter("mobile"));
-        System.out.println("Vehicle Number: " + servletRequest.getParameter("vehicleNumber"));
-        System.out.println("Vehicle Make: " + servletRequest.getParameter("make"));
-        System.out.println("Vehicle Model: " + servletRequest.getParameter("model"));
-        System.out.println("Vehicle Type: " + servletRequest.getParameter("vehicleType"));
-        System.out.println("Fuel Type: " + servletRequest.getParameter("fuelType"));
-        System.out.println("Manufacturing Year: " + servletRequest.getParameter("year"));
-        System.out.println("Purchase Date: " + servletRequest.getParameter("purchaseDate"));
-        System.out.println("Engine Number: " + servletRequest.getParameter("engineNumber"));
-        System.out.println("Chassis Number: " + servletRequest.getParameter("chassisNumber"));
-        System.out.println("Insurance Expiry: " + servletRequest.getParameter("insuranceExpiry"));
+        String ownerName = servletRequest.getParameter("ownerName");
+        String email = servletRequest.getParameter("email");
+        String rawMobile = servletRequest.getParameter("mobile");
+        long mobileNo = (rawMobile != null && !rawMobile.trim().isEmpty()) ? Long.parseLong(rawMobile.trim()) : 0L;
+        String vehicleNumber = servletRequest.getParameter("vehicleNumber");
+        String make = servletRequest.getParameter("make");
+        String model = servletRequest.getParameter("model");
+        String vehicleType = servletRequest.getParameter("vehicleType");
+        String fuelType = servletRequest.getParameter("fuelType");
+        String rawYear = servletRequest.getParameter("year");
+        int manufacturingYear = (rawYear != null && !rawYear.trim().isEmpty()) ? Integer.parseInt(rawYear.trim()) : 0;
+        String rawPurchaseDate = servletRequest.getParameter("purchaseDate");
+        Date purchaseDate = (rawPurchaseDate != null && !rawPurchaseDate.trim().isEmpty())
+                ? Date.valueOf(rawPurchaseDate.trim()) : null;
+        String engineNumber = servletRequest.getParameter("engineNumber");
+        String chassisNumber = servletRequest.getParameter("chassisNumber");
+        String rawInsuranceExpiry = servletRequest.getParameter("insuranceExpiry");
+        Date insuranceExpiry = (rawInsuranceExpiry != null && !rawInsuranceExpiry.trim().isEmpty())
+                ? Date.valueOf(rawInsuranceExpiry.trim()) : null;
+        String notes = servletRequest.getParameter("notes");
+
+        System.out.println("Owner Name: " + ownerName);
+        System.out.println("Email: " + email);
+        System.out.println("Mobile No: " + mobileNo);
+        System.out.println("Vehicle Number: " + vehicleNumber);
+        System.out.println("Vehicle Make: " + make);
+        System.out.println("Vehicle Model: " + model);
+        System.out.println("Vehicle Type: " + vehicleType);
+        System.out.println("Fuel Type: " + fuelType);
+        System.out.println("Manufacturing Year: " + manufacturingYear);
+        System.out.println("Purchase Date: " + purchaseDate);
+        System.out.println("Engine Number: " + engineNumber);
+        System.out.println("Chassis Number: " + chassisNumber);
+        System.out.println("Insurance Expiry: " + insuranceExpiry);
+        System.out.println("Additional Notes: " + notes);
 
         HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
 
@@ -91,9 +119,30 @@ public class VehicleRegistrationServlet extends GenericServlet {
                 upldir.mkdir();
             }
 
+            String filePath = "c:/uploads/"+fileName;
             filePart.write(upldir.getAbsolutePath() + File.separator + fileName);
 
             System.out.println("Uploaded File: " + fileName);
+
+            vehicleDto.setOwnerName(ownerName);
+            vehicleDto.setEmail(email);
+            vehicleDto.setMobile(mobileNo);
+            vehicleDto.setVehicleNumber(vehicleNumber);
+            vehicleDto.setMake(make);
+            vehicleDto.setModel(model);
+            vehicleDto.setVehicleType(vehicleType);
+            vehicleDto.setFuelType(fuelType);
+            vehicleDto.setYear(manufacturingYear);
+            vehicleDto.setPurchaseDate(purchaseDate);
+            vehicleDto.setEngineNumber(engineNumber);
+            vehicleDto.setChassisNumber(chassisNumber);
+            vehicleDto.setInsuranceExpiry(insuranceExpiry);
+            vehicleDto.setFileName(filePath);
+            vehicleDto.setNotes(notes);
+
+            UserService userService = new UserServiceImpl();
+            String save = userService.validateAndSave(vehicleDto);
+            System.out.println("Save Result: " + save);
         }
 
         servletResponse.getWriter().println(

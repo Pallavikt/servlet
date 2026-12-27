@@ -1,5 +1,9 @@
 package com.xworkz.userdata;
 
+import com.xworkz.userdata.dto.CourseEnrollmentDto;
+import com.xworkz.userdata.service.UserService;
+import com.xworkz.userdata.service.impl.UserServiceImpl;
+
 import javax.servlet.GenericServlet;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -15,10 +19,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.sql.Date;
+import java.sql.Time;
+import java.time.LocalTime;
 
 @MultipartConfig
 @WebServlet(urlPatterns = "/course", loadOnStartup = 1)
 public class CourseEnrollmentServlet extends GenericServlet {
+
+    CourseEnrollmentDto courseEnrollmentDto = new CourseEnrollmentDto();
 
     public CourseEnrollmentServlet() {
         System.out.println("CourseEnrollment servlet created");
@@ -30,22 +39,60 @@ public class CourseEnrollmentServlet extends GenericServlet {
 
         System.out.println("Service inside CourseEnrollment servlet");
 
-        System.out.println("Full Name: " + servletRequest.getParameter("name"));
-        System.out.println("Email: " + servletRequest.getParameter("email"));
-        System.out.println("Mobile No: " + servletRequest.getParameter("mobile"));
-        System.out.println("Course: " + servletRequest.getParameter("course"));
-        System.out.println("Qualification: " + servletRequest.getParameter("qualification"));
-        System.out.println("Graduation Year: " + servletRequest.getParameter("year"));
-        System.out.println("Start Date: " + servletRequest.getParameter("startDate"));
-        System.out.println("Learning Mode: " + servletRequest.getParameter("mode"));
-        System.out.println("Class Time: " + servletRequest.getParameter("classTime"));
-        System.out.println("Skill Level: " + servletRequest.getParameter("level"));
-        System.out.println("LinkedIn URL: " + servletRequest.getParameter("linkedin"));
-        System.out.println("GitHub URL: " + servletRequest.getParameter("github"));
-        System.out.println("Hours Per Week: " + servletRequest.getParameter("hours"));
-        System.out.println("Agree to Terms: " + servletRequest.getParameter("terms"));
-        System.out.println("Topics to Learn: " + servletRequest.getParameter("topics"));
+        String fullName = servletRequest.getParameter("name");
+       String email = servletRequest.getParameter("email");
+        long mobileNo = Long.parseLong(servletRequest.getParameter("mobile"));
+        String course = servletRequest.getParameter("course");
+        String qualification = servletRequest.getParameter("qualification");
+        int graduationYear = Integer.parseInt(servletRequest.getParameter("year"));
+        String rawStartDate = servletRequest.getParameter("startDate");
+        Date startDate = (rawStartDate != null && !rawStartDate.trim().isEmpty())
+                ? Date.valueOf(rawStartDate.trim())
+                : null;
+        String learningMode = servletRequest.getParameter("mode");
+        String rawTime = servletRequest.getParameter("classTime");
+        Time classTime = (rawTime != null && !rawTime.isEmpty())
+                ? Time.valueOf(LocalTime.parse(rawTime))
+                : null;
+        String sillLevel = servletRequest.getParameter("level");
+        String linkedInURL = servletRequest.getParameter("linkedin");
+        String githubURL = servletRequest.getParameter("github");
+        int hoursPerWeek = Integer.parseInt(servletRequest.getParameter("hours"));
+        boolean agreeToTerms = Boolean.parseBoolean(servletRequest.getParameter("terms"));
+        String topicsToLearn = servletRequest.getParameter("topics");
 
+        System.out.println("Full Name: " +fullName);
+        System.out.println("Email: "+email);
+        System.out.println("Mobile No: " +mobileNo);
+        System.out.println("Course: " + course);
+        System.out.println("Qualification: " + qualification);
+        System.out.println("Graduation Year: " + graduationYear);
+        System.out.println("Start Date: " + startDate);
+        System.out.println("Learning Mode: " + learningMode);
+        System.out.println("Class Time: " + classTime);
+        System.out.println("Skill Level: " + sillLevel);
+        System.out.println("LinkedIn URL: " + linkedInURL);
+        System.out.println("GitHub URL: " +githubURL );
+        System.out.println("Hours Per Week: " + hoursPerWeek);
+        System.out.println("Agree to Terms: " + agreeToTerms);
+        System.out.println("Topics to Learn: " + topicsToLearn);
+
+        courseEnrollmentDto.setFullName(fullName);
+        courseEnrollmentDto.setEmail(email);
+        courseEnrollmentDto.setPhoneNo(mobileNo);
+        courseEnrollmentDto.setCourse(course);
+        courseEnrollmentDto.setQualification(qualification);
+        courseEnrollmentDto.setGraduationYear(graduationYear);
+        courseEnrollmentDto.setStartDate(startDate);
+        courseEnrollmentDto.setLearningMode(learningMode);
+        courseEnrollmentDto.setClassTime(classTime);
+        courseEnrollmentDto.setSkillLevel(sillLevel);
+        courseEnrollmentDto.setLinkedInURL(linkedInURL);
+        courseEnrollmentDto.setGitHubURL(githubURL);
+        courseEnrollmentDto.setHoursPerWeek(hoursPerWeek);
+        courseEnrollmentDto.setAgreeToTerms(agreeToTerms);
+        courseEnrollmentDto.setTopicsToLearn(topicsToLearn);
+//file
         HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
 
         Part filePart = httpServletRequest.getPart("file");
@@ -85,11 +132,15 @@ public class CourseEnrollmentServlet extends GenericServlet {
                 return;
             }
 
-            File upldir = new File("C:/uploads");
+            String fileaPath = null;
 
+            File upldir = new File("C:/uploads");
             if (!upldir.exists()) {
                 upldir.mkdirs();
             }
+
+            fileaPath = "c:/uploads/" + fileName; //+System.currentTimeMillis()
+            courseEnrollmentDto.setMarks(fileaPath);
 
             Path destination = new File(upldir, fileName).toPath();
 
@@ -100,23 +151,39 @@ public class CourseEnrollmentServlet extends GenericServlet {
             System.out.println("Uploaded File: " + destination.toAbsolutePath());
         }
 
+
+        UserService userService = new UserServiceImpl();
+        String save = userService.validateAndSave(courseEnrollmentDto);
+        System.out.println("Save Result: " + save);
+
+        boolean isSuccess = save != null && save.contains("Successfully");
+
+        String title = isSuccess ? "Success!" : "Validation Error!";
+        String alertClass = isSuccess ? "alert-success" : "alert-danger";
+
         servletResponse.getWriter().println(
                 "<!DOCTYPE html>" +
                         "<html>" +
                         "<head>" +
                         "<meta charset='UTF-8'>" +
                         "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
-                        "<title>Course Enrollment</title>" +
+                        "<title>Course Enrollment Response</title>" +
                         "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
                         "</head>" +
                         "<body class='bg-light'>" +
                         "<div class='container mt-5'>" +
                         "<div class='card shadow mx-auto' style='max-width:600px;'>" +
                         "<div class='card-body text-center p-5'>" +
-                        "<h2 class='text-success'>Success!</h2>" +
-                        "<p class='mt-3'>Course Enrollment Data Submitted Successfully..!</p>" +
+                        "<h2>" + title + "</h2>" +
+                        "<div class='alert " + alertClass + " mt-4' role='alert'>" +
+                        save +
+                        "</div>" +
                         "<a href='index.html' class='btn btn-primary mt-3'>Back to Home</a>" +
-                        "</div></div></div></body></html>"
+                        "</div>" +
+                        "</div>" +
+                        "</div>" +
+                        "</body>" +
+                        "</html>"
         );
     }
 }

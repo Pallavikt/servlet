@@ -1,5 +1,9 @@
 package com.xworkz.userdata;
 
+import com.xworkz.userdata.dto.JobApplicationDto;
+import com.xworkz.userdata.service.UserService;
+import com.xworkz.userdata.service.impl.UserServiceImpl;
+
 import javax.servlet.GenericServlet;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -15,10 +19,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.sql.Date;
 
 @MultipartConfig
 @WebServlet(urlPatterns = "/job", loadOnStartup = 1)
 public class JobApplicationServlet extends GenericServlet {
+    JobApplicationDto jobDto = new JobApplicationDto();
 
     public JobApplicationServlet() {
         System.out.println("JobApplication servlet created");
@@ -30,20 +36,40 @@ public class JobApplicationServlet extends GenericServlet {
 
         System.out.println("Service inside JobApplication servlet");
 
-        System.out.println("First Name: " + servletRequest.getParameter("firstName"));
-        System.out.println("Last Name: " + servletRequest.getParameter("lastName"));
-        System.out.println("Email: " + servletRequest.getParameter("email"));
-        System.out.println("Mobile No: " + servletRequest.getParameter("mobile"));
-        System.out.println("Date of Birth: " + servletRequest.getParameter("dob"));
-        System.out.println("Gender: " + servletRequest.getParameter("gender"));
-        System.out.println("Qualification: " + servletRequest.getParameter("qualification"));
-        System.out.println("Graduation Year: " + servletRequest.getParameter("graduationYear"));
-        System.out.println("Applying For: " + servletRequest.getParameter("position"));
-        System.out.println("Experience: " + servletRequest.getParameter("experience"));
-        System.out.println("Expected Salary: " + servletRequest.getParameter("expectedSalary"));
-        System.out.println("Available From: " + servletRequest.getParameter("availableDate"));
-        System.out.println("Portfolio URL: " + servletRequest.getParameter("portfolio"));
-        System.out.println("Cover Letter: " + servletRequest.getParameter("coverLetter"));
+        String firstName = servletRequest.getParameter("firstName");
+        String lastName = servletRequest.getParameter("lastName");
+        String email = servletRequest.getParameter("email");
+        String rawMobile = servletRequest.getParameter("mobile");
+        long mobileNo = (rawMobile != null && !rawMobile.trim().isEmpty()) ? Long.parseLong(rawMobile.trim()) : 0L;
+        String rawDob = servletRequest.getParameter("dob");
+        Date dob = (rawDob != null && !rawDob.trim().isEmpty()) ? Date.valueOf(rawDob.trim()) : null;
+        String gender = servletRequest.getParameter("gender");
+        String qualification = servletRequest.getParameter("qualification");
+        String rawGradYear = servletRequest.getParameter("graduationYear");
+        int graduationYear = (rawGradYear != null && !rawGradYear.trim().isEmpty()) ? Integer.parseInt(rawGradYear.trim()) : 0;
+        String position = servletRequest.getParameter("position");
+        String experience = servletRequest.getParameter("experience");
+        String rawSalary = servletRequest.getParameter("expectedSalary");
+        double expectedSalary = (rawSalary != null && !rawSalary.trim().isEmpty()) ? Double.parseDouble(rawSalary.trim()) : 0.0;
+        String rawAvailableDate = servletRequest.getParameter("availableDate");
+        Date availableDate = (rawAvailableDate != null && !rawAvailableDate.trim().isEmpty()) ? Date.valueOf(rawAvailableDate.trim()) : null;
+        String portfolioUrl = servletRequest.getParameter("portfolio");
+        String coverLetter = servletRequest.getParameter("coverLetter");
+
+        System.out.println("First Name: " + firstName);
+        System.out.println("Last Name: " + lastName);
+        System.out.println("Email: " + email);
+        System.out.println("Mobile No: " + mobileNo);
+        System.out.println("Date of Birth: " + dob);
+        System.out.println("Gender: " + gender);
+        System.out.println("Qualification: " + qualification);
+        System.out.println("Graduation Year: " + graduationYear);
+        System.out.println("Applying For: " + position);
+        System.out.println("Experience: " + experience);
+        System.out.println("Expected Salary: " + expectedSalary);
+        System.out.println("Available From: " + availableDate);
+        System.out.println("Portfolio URL: " + portfolioUrl);
+        System.out.println("Cover Letter: " + coverLetter);
 
         HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
 
@@ -90,6 +116,7 @@ public class JobApplicationServlet extends GenericServlet {
                 upldir.mkdirs();
             }
 
+            String filePath = "c:/uploads/"+fileName;
             Path destination = new File(upldir, fileName).toPath();
 
             try (InputStream inputStream = filePart.getInputStream()) {
@@ -97,6 +124,26 @@ public class JobApplicationServlet extends GenericServlet {
             }
 
             System.out.println("Uploaded Resume: " + destination.toAbsolutePath());
+
+            jobDto.setFirstName(firstName);
+            jobDto.setLastName(lastName);
+            jobDto.setEmail(email);
+            jobDto.setMobile(mobileNo);
+            jobDto.setDob(dob);
+            jobDto.setGender(gender);
+            jobDto.setQualification(qualification);
+            jobDto.setGraduationYear(graduationYear);
+            jobDto.setPosition(position);
+            jobDto.setExperience(experience);
+            jobDto.setExpectedSalary(expectedSalary);
+            jobDto.setAvailableDate(availableDate);
+            jobDto.setPortfolio(portfolioUrl);
+            jobDto.setCoverLetter(coverLetter);
+            jobDto.setResumeFileName(filePath);
+
+            UserService userService = new UserServiceImpl();
+            String save = userService.validateAndSave(jobDto);
+            System.out.println("Save Result: " + save);
         }
 
         servletResponse.getWriter().println(

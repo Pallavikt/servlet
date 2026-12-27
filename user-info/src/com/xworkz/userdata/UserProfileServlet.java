@@ -1,5 +1,9 @@
 package com.xworkz.userdata;
 
+import com.xworkz.userdata.dto.UserProfileDto;
+import com.xworkz.userdata.service.UserService;
+import com.xworkz.userdata.service.impl.UserServiceImpl;
+
 import javax.servlet.GenericServlet;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -8,6 +12,7 @@ import javax.servlet.annotation.WebServlet;
 import java.io.IOException;
 import java.io.File;
 import java.nio.file.Paths;
+import java.sql.Date;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
@@ -15,6 +20,7 @@ import javax.servlet.http.Part;
 @MultipartConfig
 @WebServlet(urlPatterns = "/userProfile", loadOnStartup = 1)
 public class UserProfileServlet extends GenericServlet {
+    UserProfileDto profileDto = new UserProfileDto();
 
     public UserProfileServlet() {
         System.out.println("UserProfileServlet servlet created");
@@ -24,22 +30,43 @@ public class UserProfileServlet extends GenericServlet {
     public void service(ServletRequest servletRequest, ServletResponse servletResponse)
             throws ServletException, IOException {
 
-        System.out.println("Service inside UserProfileServlet");
-        System.out.println("First Name: " + servletRequest.getParameter("firstName"));
-        System.out.println("Last Name: " + servletRequest.getParameter("lastName"));
-        System.out.println("Email: " + servletRequest.getParameter("email"));
-        System.out.println("Phone No: " + servletRequest.getParameter("mobile"));
-        System.out.println("Alt Phone No: " + servletRequest.getParameter("altMobile"));
-        System.out.println("Age: " + servletRequest.getParameter("age"));
-        System.out.println("Gender: " + servletRequest.getParameter("gender"));
-        System.out.println("DOB: " + servletRequest.getParameter("dob"));
-        System.out.println("Nationality: " + servletRequest.getParameter("nationality"));
-        System.out.println("Blood Group: " + servletRequest.getParameter("bloodGroup"));
-        System.out.println("Marital Status: " + servletRequest.getParameter("maritalStatus"));
-        System.out.println("Occupation: " + servletRequest.getParameter("occupation"));
-        System.out.println("Annual Income: " + servletRequest.getParameter("income"));
-        System.out.println("Website: " + servletRequest.getParameter("website"));
-        System.out.println("Comment: " + servletRequest.getParameter("comment"));
+        String firstName = servletRequest.getParameter("firstName");
+        String lastName = servletRequest.getParameter("lastName");
+        String email = servletRequest.getParameter("email");
+
+        String rawMobile = servletRequest.getParameter("mobile");
+        long mobileNo = (rawMobile != null && !rawMobile.trim().isEmpty()) ? Long.parseLong(rawMobile.trim()) : 0L;
+        String rawAltMobile = servletRequest.getParameter("altMobile");
+        long altMobileNo = (rawAltMobile != null && !rawAltMobile.trim().isEmpty()) ? Long.parseLong(rawAltMobile.trim()) : 0L;
+        String rawAge = servletRequest.getParameter("age");
+        int age = (rawAge != null && !rawAge.trim().isEmpty()) ? Integer.parseInt(rawAge.trim()) : 0;
+        String gender = servletRequest.getParameter("gender");
+        String rawDob = servletRequest.getParameter("dob");
+        Date dob = (rawDob != null && !rawDob.trim().isEmpty()) ? Date.valueOf(rawDob.trim()) : null;
+        String nationality = servletRequest.getParameter("nationality");
+        String bloodGroup = servletRequest.getParameter("bloodGroup");
+        String maritalStatus = servletRequest.getParameter("maritalStatus");
+        String occupation = servletRequest.getParameter("occupation");
+        String rawIncome = servletRequest.getParameter("income");
+        double annualIncome = (rawIncome != null && !rawIncome.trim().isEmpty()) ? Double.parseDouble(rawIncome.trim()) : 0.0;
+        String website = servletRequest.getParameter("website");
+        String comment = servletRequest.getParameter("comment");
+
+        System.out.println("First Name: " + firstName);
+        System.out.println("Last Name: " + lastName);
+        System.out.println("Email: " + email);
+        System.out.println("Phone No: " + mobileNo);
+        System.out.println("Alt Phone No: " + altMobileNo);
+        System.out.println("Age: " + age);
+        System.out.println("Gender: " + gender);
+        System.out.println("DOB: " + dob);
+        System.out.println("Nationality: " + nationality);
+        System.out.println("Blood Group: " + bloodGroup);
+        System.out.println("Marital Status: " + maritalStatus);
+        System.out.println("Occupation: " + occupation);
+        System.out.println("Annual Income: " + annualIncome);
+        System.out.println("Website: " + website);
+        System.out.println("Comment: " + comment);
 
         HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
         Part filePart = httpServletRequest.getPart("file");
@@ -85,9 +112,31 @@ public class UserProfileServlet extends GenericServlet {
                 upldir.mkdir();
             }
 
+            String filePath = "c:/uploads/"+fileName;
             filePart.write(upldir.getAbsolutePath() + File.separator + fileName);
 
             System.out.println("Uploaded File: " + fileName);
+
+            profileDto.setFirstName(firstName);
+            profileDto.setLastName(lastName);
+            profileDto.setEmail(email);
+            profileDto.setMobile(mobileNo);
+            profileDto.setAltMobile(altMobileNo);
+            profileDto.setAge(age);
+            profileDto.setGender(gender);
+            profileDto.setDob(dob);
+            profileDto.setNationality(nationality);
+            profileDto.setBloodGroup(bloodGroup);
+            profileDto.setMaritalStatus(maritalStatus);
+            profileDto.setOccupation(occupation);
+            profileDto.setIncome(annualIncome);
+            profileDto.setWebsite(website);
+            profileDto.setComment(comment);
+            profileDto.setFileName(filePath);
+
+            UserService userService = new UserServiceImpl();
+            String save = userService.validateAndSave(profileDto);
+            System.out.println("Save Result: " + save);
         }
 
         servletResponse.getWriter().println(
