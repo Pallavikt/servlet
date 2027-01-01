@@ -4,63 +4,45 @@ import com.xworkz.cothas.dto.MediaItem;
 import com.xworkz.cothas.service.MediaService;
 import com.xworkz.cothas.service.impl.MediaServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/media")
-public class MediaServlet extends GenericServlet {
+public class MediaServlet extends HttpServlet {
 
-    private MediaService mediaService = new MediaServiceImpl();
+    MediaItem mediaItem = new MediaItem();
+    MediaService mediaService = new MediaServiceImpl();
 
     public MediaServlet() {
         System.out.println("MediaServlet Created");
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        System.out.println("Media Servlet Started");
+        System.out.println("MediaServlet inside service method");
 
-        String collectorName = servletRequest.getParameter("collectorName");
-        String albumTitle = servletRequest.getParameter("albumTitle");
-        int releaseYear = Integer.parseInt(servletRequest.getParameter("releaseYear"));
-        String mediaFormat = servletRequest.getParameter("mediaFormat");
-        String conditionGrade = servletRequest.getParameter("conditionGrade");
+        String collectorName = req.getParameter("collectorName");
+        String albumTitle = req.getParameter("albumTitle");
+        int releaseYear = Integer.parseInt(req.getParameter("releaseYear"));
+        String mediaFormat = req.getParameter("mediaFormat");
+        String conditionGrade = req.getParameter("conditionGrade");
 
-        MediaItem item = new MediaItem();
+        mediaItem.setCollectorName(collectorName);
+        mediaItem.setAlbumTitle(albumTitle);
+        mediaItem.setReleaseYear(releaseYear);
+        mediaItem.setMediaFormat(mediaFormat);
+        mediaItem.setConditionGrade(conditionGrade);
 
-        item.setCollectorName(collectorName);
-        item.setAlbumTitle(albumTitle);
-        item.setReleaseYear(releaseYear);
-        item.setMediaFormat(mediaFormat);
-        item.setConditionGrade(conditionGrade);
+        boolean saved = mediaService.save(mediaItem);
 
-        boolean saved = mediaService.save(item);
+        req.setAttribute("saved", saved);
 
-        servletResponse.setContentType("text/html");
-
-        if (saved) {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Success</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-success'>Media listing saved successfully!</div>" +
-                            "<a href='media-item.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        } else {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Failed</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-danger'>Failed to save media listing!</div>" +
-                            "<a href='media-item.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        }
+        RequestDispatcher requestDispatcher = req.getRequestDispatcher("media-item.jsp");
+        requestDispatcher.forward(req, resp);
     }
 }

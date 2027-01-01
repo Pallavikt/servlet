@@ -4,37 +4,37 @@ import com.xworkz.cothas.dto.BountyBoardDto;
 import com.xworkz.cothas.service.BountyBoardService;
 import com.xworkz.cothas.service.impl.BountyBoardServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Timestamp;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/bounty")
-public class BountyBoardServlet extends GenericServlet {
+public class BountyBoardServlet extends HttpServlet {
 
-    private BountyBoardService bountyBoardService = new BountyBoardServiceImpl();
+    BountyBoardDto bountyBoardDto = new BountyBoardDto();
+    BountyBoardService bountyBoardService = new BountyBoardServiceImpl();
 
     public BountyBoardServlet() {
         System.out.println("BountyBoardServlet Created");
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        System.out.println("Bounty Board Servlet Started");
+        System.out.println("BountyBoardServlet inside service method");
 
-        String monsterName = servletRequest.getParameter("monsterName");
-        String dangerRank = servletRequest.getParameter("dangerRank");
-        int rewardGold = Integer.parseInt(servletRequest.getParameter("rewardGold"));
-        String lastSeenRegion = servletRequest.getParameter("lastSeenRegion");
-        boolean aliveOnly = servletRequest.getParameter("aliveOnly") != null;
+        String monsterName = req.getParameter("monsterName");
+        String dangerRank = req.getParameter("dangerRank");
+        int rewardGold = Integer.parseInt(req.getParameter("rewardGold"));
+        String lastSeenRegion = req.getParameter("lastSeenRegion");
+
+        boolean aliveOnly = req.getParameter("aliveOnly") != null;
 
         Timestamp postedAt = new Timestamp(System.currentTimeMillis());
-
-        BountyBoardDto bountyBoardDto = new BountyBoardDto();
 
         bountyBoardDto.setMonsterName(monsterName);
         bountyBoardDto.setDangerRank(dangerRank);
@@ -45,26 +45,9 @@ public class BountyBoardServlet extends GenericServlet {
 
         boolean saved = bountyBoardService.saveBounty(bountyBoardDto);
 
-        servletResponse.setContentType("text/html");
+        req.setAttribute("saved", saved);
 
-        if (saved) {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Success</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-success'>Bounty posted successfully!</div>" +
-                            "<a href='bounty-board.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        } else {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Failed</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-danger'>Failed to post bounty!</div>" +
-                            "<a href='bounty-board.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        }
+        RequestDispatcher requestDispatcher = req.getRequestDispatcher("bounty-board.jsp");
+        requestDispatcher.forward(req, resp);
     }
 }

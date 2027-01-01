@@ -4,15 +4,15 @@ import com.xworkz.cothas.dto.ArcadeScoreDto;
 import com.xworkz.cothas.service.ArcadeScoreService;
 import com.xworkz.cothas.service.impl.ArcadeScoreServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/arcade")
-public class ArcadeScoreServlet extends GenericServlet {
+public class ArcadeScoreServlet extends HttpServlet {
 
     ArcadeScoreDto arcadeScoreDto = new ArcadeScoreDto();
     ArcadeScoreService arcadeScoreService = new ArcadeScoreServiceImpl();
@@ -22,15 +22,15 @@ public class ArcadeScoreServlet extends GenericServlet {
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
         System.out.println("ArcadeScoreServlet inside service method");
 
-        String playerInitials = servletRequest.getParameter("playerInitials");
-        String arcadeMachine = servletRequest.getParameter("arcadeMachine");
+        String playerInitials = req.getParameter("playerInitials");
+        String arcadeMachine = req.getParameter("arcadeMachine");
 
-        long finalScore = Long.parseLong(servletRequest.getParameter("finalScore"));
-        int coinsUsed = Integer.parseInt(servletRequest.getParameter("coinsUsed"));
+        long finalScore = Long.parseLong(req.getParameter("finalScore"));
+        int coinsUsed = Integer.parseInt(req.getParameter("coinsUsed"));
 
         arcadeScoreDto.setPlayerInitials(playerInitials);
         arcadeScoreDto.setArcadeMachine(arcadeMachine);
@@ -39,7 +39,13 @@ public class ArcadeScoreServlet extends GenericServlet {
 
         boolean saved = arcadeScoreService.saveArcadeScore(arcadeScoreDto);
 
-        servletResponse.setContentType("text/html");
+        req.setAttribute("saved", saved);
+        RequestDispatcher requestDispatcher = req.getRequestDispatcher("arcade-score.jsp");
+        requestDispatcher.forward(req, resp);
+    }
+}
+
+       /* servletResponse.setContentType("text/html");
 
         servletResponse.getWriter().println(
                 "<html>" +
@@ -66,7 +72,7 @@ public class ArcadeScoreServlet extends GenericServlet {
                                         "</div>") +
 
                         "<div class='text-center'>" +
-                        "<a href='arcade-score.html' class='btn btn-primary'>Go Back</a>" +
+                        "<a href='arcade-score.jsp' class='btn btn-primary'>Go Back</a>" +
                         "</div>" +
 
                         "</div>" +
@@ -75,6 +81,4 @@ public class ArcadeScoreServlet extends GenericServlet {
 
                         "</body>" +
                         "</html>"
-        );
-    }
-}
+        );*/

@@ -4,31 +4,34 @@ import com.xworkz.cothas.dto.TimeCapsuleDto;
 import com.xworkz.cothas.service.TimeCapsuleService;
 import com.xworkz.cothas.service.impl.TimeCapsuleServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Date;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/capsule")
-public class TimeCapsuleServlet extends GenericServlet {
+public class TimeCapsuleServlet extends HttpServlet {
+
     TimeCapsuleDto timeCapsuleDto = new TimeCapsuleDto();
     TimeCapsuleService timeCapsuleService = new TimeCapsuleServiceImpl();
 
-    public TimeCapsuleServlet(){
+    public TimeCapsuleServlet() {
         System.out.println("TimeCapsuleServlet Created");
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
         System.out.println("TimeCapsuleServlet inside service method");
 
-        String senderName = servletRequest.getParameter("senderName");
-        String recipientEmail = servletRequest.getParameter("recipientEmail");
-        String secretMessage = servletRequest.getParameter("secretMessage");
-        Date unlockDate = Date.valueOf(servletRequest.getParameter("unlockDate"));
+        String senderName = req.getParameter("senderName");
+        String recipientEmail = req.getParameter("recipientEmail");
+        String secretMessage = req.getParameter("secretMessage");
+        Date unlockDate = Date.valueOf(req.getParameter("unlockDate"));
 
         timeCapsuleDto.setSenderName(senderName);
         timeCapsuleDto.setRecipientEmail(recipientEmail);
@@ -37,43 +40,11 @@ public class TimeCapsuleServlet extends GenericServlet {
 
         boolean saved = timeCapsuleService.saveTimeCapsule(timeCapsuleDto);
 
-        servletResponse.setContentType("text/html");
+        req.setAttribute("saved", saved);
 
-        servletResponse.getWriter().println(
-                "<html>" +
-                        "<head>" +
-                        "<title>Time Capsule Response</title>" +
-                        "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                        "</head>" +
+        RequestDispatcher requestDispatcher =
+                req.getRequestDispatcher("time-capsule.jsp");
 
-                        "<body class='bg-light'>" +
-
-                        "<div class='container mt-5'>" +
-                        "<div class='row justify-content-center'>" +
-                        "<div class='col-md-6'>" +
-
-                        (saved ?
-                                "<div class='alert alert-success text-center shadow'>" +
-                                        "<h4>Time Capsule Saved Successfully!</h4>" +
-                                        "<p>Your secret message has been stored in the database.</p>" +
-                                        "</div>" :
-
-                                "<div class='alert alert-danger text-center shadow'>" +
-                                        "<h4>Failed to Save Time Capsule!</h4>" +
-                                        "<p>Please try again.</p>" +
-                                        "</div>") +
-
-                        "<div class='text-center'>" +
-                        "<a href='time-capsule.html' class='btn btn-primary'>Go Back</a>" +
-                        "</div>" +
-
-                        "</div>" +
-                        "</div>" +
-                        "</div>" +
-
-                        "</body>" +
-                        "</html>"
-        );
+        requestDispatcher.forward(req, resp);
     }
-
 }

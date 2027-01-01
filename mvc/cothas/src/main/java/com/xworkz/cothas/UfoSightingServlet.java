@@ -4,16 +4,16 @@ import com.xworkz.cothas.dto.UfoSightingDto;
 import com.xworkz.cothas.service.UfoSightingService;
 import com.xworkz.cothas.service.impl.UfoSightingServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Time;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/ufo")
-public class UfoSightingServlet extends GenericServlet {
+public class UfoSightingServlet extends HttpServlet {
 
     UfoSightingDto ufoSightingDto = new UfoSightingDto();
     UfoSightingService ufoSightingService = new UfoSightingServiceImpl();
@@ -23,17 +23,18 @@ public class UfoSightingServlet extends GenericServlet {
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
 
         System.out.println("UfoSightingServlet inside service method");
 
-        String witnessAlias = servletRequest.getParameter("witnessAlias");
-        String coordinatesOrCity = servletRequest.getParameter("coordinatesOrCity");
-        String craftShape = servletRequest.getParameter("craftShape");
+        String witnessAlias = req.getParameter("witnessAlias");
+        String coordinatesOrCity = req.getParameter("coordinatesOrCity");
+        String craftShape = req.getParameter("craftShape");
 
-        Time sightingTime = Time.valueOf(servletRequest.getParameter("sightingTime") + ":00");
+        Time sightingTime = Time.valueOf(req.getParameter("sightingTime") + ":00");
 
-        boolean abductionAttempted = servletRequest.getParameter("abductionAttempted") != null;
+        boolean abductionAttempted = req.getParameter("abductionAttempted") != null;
 
         ufoSightingDto.setWitnessAlias(witnessAlias);
         ufoSightingDto.setCoordinatesOrCity(coordinatesOrCity);
@@ -43,42 +44,11 @@ public class UfoSightingServlet extends GenericServlet {
 
         boolean saved = ufoSightingService.saveUfoSighting(ufoSightingDto);
 
-        servletResponse.setContentType("text/html");
+        req.setAttribute("saved", saved);
 
-        servletResponse.getWriter().println(
-                "<html>" +
-                        "<head>" +
-                        "<title>UFO Sighting Response</title>" +
-                        "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                        "</head>" +
+        RequestDispatcher requestDispatcher =
+                req.getRequestDispatcher("ufo-sighting.jsp");
 
-                        "<body class='bg-light'>" +
-
-                        "<div class='container mt-5'>" +
-                        "<div class='row justify-content-center'>" +
-                        "<div class='col-md-6'>" +
-
-                        (saved ?
-                                "<div class='alert alert-success text-center shadow'>" +
-                                        "<h4>UFO Sighting Registered Successfully!</h4>" +
-                                        "<p>Your sighting details have been saved.</p>" +
-                                        "</div>" :
-
-                                "<div class='alert alert-danger text-center shadow'>" +
-                                        "<h4>Failed to Register UFO Sighting!</h4>" +
-                                        "<p>Please try again.</p>" +
-                                        "</div>") +
-
-                        "<div class='text-center'>" +
-                        "<a href='ufo-sighting.html' class='btn btn-dark'>Go Back</a>" +
-                        "</div>" +
-
-                        "</div>" +
-                        "</div>" +
-                        "</div>" +
-
-                        "</body>" +
-                        "</html>"
-        );
+        requestDispatcher.forward(req, resp);
     }
 }

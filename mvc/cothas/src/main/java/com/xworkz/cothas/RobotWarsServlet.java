@@ -4,48 +4,45 @@ import com.xworkz.cothas.dto.RobotWarsDto;
 import com.xworkz.cothas.service.RobotWarsService;
 import com.xworkz.cothas.service.impl.RobotWarsServiceImpl;
 
-import javax.servlet.GenericServlet;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebServlet(loadOnStartup = 1, urlPatterns = "/robot")
-public class RobotWarsServlet extends GenericServlet {
+public class RobotWarsServlet extends HttpServlet {
 
-    private RobotWarsService robotWarsService = new RobotWarsServiceImpl();
+    RobotWarsDto robotWarsDto = new RobotWarsDto();
+    RobotWarsService robotWarsService = new RobotWarsServiceImpl();
 
     public RobotWarsServlet() {
         System.out.println("RobotWarsServlet Created");
     }
 
     @Override
-    public void service(ServletRequest servletRequest, ServletResponse servletResponse) throws ServletException, IOException {
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
 
-        System.out.println("Robot Wars Servlet Started");
+        System.out.println("RobotWarsServlet inside service method");
 
-        String botName = servletRequest.getParameter("botName");
-        String builderTeam = servletRequest.getParameter("builderTeam");
-        String weightClass = servletRequest.getParameter("weightClass");
-        String primaryWeapon = servletRequest.getParameter("primaryWeapon");
-        double entryFeePaid = Double.parseDouble(servletRequest.getParameter("entryFeePaid"));
+        String botName = req.getParameter("botName");
+        String builderTeam = req.getParameter("builderTeam");
+        String weightClass = req.getParameter("weightClass");
+        String primaryWeapon = req.getParameter("primaryWeapon");
 
-        servletResponse.setContentType("text/html");
+        double entryFeePaid = Double.parseDouble(req.getParameter("entryFeePaid"));
 
         if (entryFeePaid <= 0) {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Invalid Fee</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-danger'>Entry fee must be greater than zero!</div>" +
-                            "<a href='robot-wars.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
+            req.setAttribute("error", "Entry fee must be greater than zero.");
+
+            RequestDispatcher requestDispatcher =
+                    req.getRequestDispatcher("robot-wars.jsp");
+
+            requestDispatcher.forward(req, resp);
             return;
         }
-
-        RobotWarsDto robotWarsDto = new RobotWarsDto();
 
         robotWarsDto.setBotName(botName);
         robotWarsDto.setBuilderTeam(builderTeam);
@@ -55,24 +52,11 @@ public class RobotWarsServlet extends GenericServlet {
 
         boolean saved = robotWarsService.saveRobot(robotWarsDto);
 
-        if (saved) {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Success</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-success'>Robot registered successfully!</div>" +
-                            "<a href='robot-wars.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        } else {
-            servletResponse.getWriter().println(
-                    "<html><head><title>Failed</title>" +
-                            "<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>" +
-                            "</head><body class='container mt-5'>" +
-                            "<div class='alert alert-danger'>Robot registration failed!</div>" +
-                            "<a href='robot-wars.html' class='btn btn-primary'>Go Back</a>" +
-                            "</body></html>"
-            );
-        }
+        req.setAttribute("saved", saved);
+
+        RequestDispatcher requestDispatcher =
+                req.getRequestDispatcher("robot-wars.jsp");
+
+        requestDispatcher.forward(req, resp);
     }
 }
